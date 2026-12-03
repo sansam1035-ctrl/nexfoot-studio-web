@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXFOOT Studio Web · v0.45.1</title>
+<title>NEXFOOT Studio Web · v0.45.2</title>
 <style>
-:root{color-scheme:light dark;font:16px system-ui}body{max-width:850px;margin:auto;padding:20px}section{border:1px solid #8886;border-radius:16px;padding:18px;margin:16px 0}button,select{font:inherit;padding:12px;border:1px solid #8888;border-radius:9px;margin:5px;max-width:100%}label{display:block}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px ui-monospace,monospace}h1{font-size:1.7rem}small{opacity:.8}button:disabled{opacity:.4}
+:root{color-scheme:light dark;font:16px system-ui}body{max-width:850px;margin:auto;padding:20px}section{border:1px solid #8886;border-radius:16px;padding:18px;margin:16px 0}button,select{font:inherit;padding:12px;border:1px solid #8888;border-radius:9px;margin:5px;max-width:100%}label{display:block}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px ui-monospace,monospace}h1{font-size:1.7rem}small{opacity:.8}button:disabled{opacity:.4}input[type=number]{font:inherit;padding:10px;border:1px solid #8888;border-radius:8px;width:5em;margin:5px}#writeState{padding:12px;border:1px solid #8886;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}#writeState[data-error=true]{color:#b54521}fieldset{min-width:0;border:1px solid #8886;border-radius:12px}button{touch-action:manipulation}
 </style>
-<h1>NEXFOOT Studio Web</h1><p>v0.45.1 Web · PEDAL 편집기</p>
+<h1>NEXFOOT Studio Web</h1><p>v0.45.2 Web · PEDAL 편집기</p>
 <section><button id="enable">MIDI / SysEx 연결 허용</button><label>입력<select id="input"></select></label><label>출력<select id="output"></select></label><button id="ping" disabled>연결 검사 (PING)</button><button id="read" disabled>설정 읽기</button><button id="backup" disabled>읽은 설정 내보내기</button><p id="status" role="status">연결 전</p></section>
-<section><h2>기존 펌웨어 · PEDAL 매핑 조회</h2><p id="mode">장치 상태를 먼저 읽으세요.</p><label>프리셋 <select id="preset"></select></label><label>그룹 <select id="group"></select></label><button id="pageRead" disabled>선택 그룹 읽기</button><div id="mapping"></div><small>현재 활성 프리셋 및 그룹만 편집합니다. 다른 그룹을 선택하려면 페달에서 직접 전환한 뒤 다시 읽으세요.</small><fieldset id="edit" disabled><legend>버튼 편집 · 한 번에 하나</legend><label>버튼 <select id="ft"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label><label>유형 <select id="type"><option value="0">CC</option><option value="1">PC</option><option value="6">Off</option></select></label><label>채널 <input id="ch" type="number" min="1" max="16" step="1"></label><label>CC 번호 <input id="number" type="number" min="0" max="127" step="1"></label><label>전송값 / PC 번호 <input id="value" type="number" min="0" max="127" step="1"></label><button id="apply" disabled>RAM 적용 및 검증</button><button id="save" disabled>영구 저장</button><button id="undo" disabled>원래 값으로 RAM 복원</button></fieldset><p id="writeState"></p><small>기존 저장되지 않은 변경이 있으면 쓰기를 차단합니다. 저장은 기존 MIDI 프리셋 그룹도 저장할 수 있습니다. 장치 조작과 다른 편집기는 멈추고 사용하세요.</small></section><section><h2>장치 정보</h2><pre id="result">아직 읽지 않음</pre></section><section><h2>통신 기록</h2><pre id="log"></pre></section>
+<section><h2>기존 펌웨어 · PEDAL 매핑 조회</h2><p id="mode">장치 상태를 먼저 읽으세요.</p><label>프리셋 <select id="preset"></select></label><label>그룹 <select id="group"></select></label><button id="pageRead" disabled>선택 그룹 읽기</button><div id="mapping"></div><small>현재 활성 프리셋 및 그룹만 편집합니다. 다른 그룹을 선택하려면 페달에서 직접 전환한 뒤 다시 읽으세요.</small><button id="enterEdit" disabled>기기 EDIT 모드 진입</button><fieldset id="edit" disabled><legend>버튼 편집 · 한 번에 하나</legend><label>버튼 <select id="ft"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label><label>유형 <select id="type"><option value="0">CC</option><option value="1">PC</option><option value="6">Off</option></select></label><label>채널 <input id="ch" type="number" min="1" max="16" step="1"></label><label>CC 번호 <input id="number" type="number" min="0" max="127" step="1"></label><label>전송값 / PC 번호 <input id="value" type="number" min="0" max="127" step="1"></label><button id="apply" disabled>RAM 적용 및 검증</button><label><input type="checkbox" id="saveConsent"> Flash에 영구 저장하는 것에 동의 (활성 MIDI 그룹도 함께 저장될 수 있음)</label><button id="save" disabled>영구 저장</button><button id="undo" disabled>원래 값으로 RAM 복원</button></fieldset><p id="writeState" role="status" aria-live="polite">설정 읽기 후 RAM 적용 가능</p><small>기존 저장되지 않은 변경이 있으면 쓰기를 차단합니다. 저장은 기존 MIDI 프리셋 그룹도 저장할 수 있습니다. 장치 조작과 다른 편집기는 멈추고 사용하세요.</small></section><section><h2>장치 정보</h2><pre id="result">아직 읽지 않음</pre></section><section><h2>통신 기록</h2><pre id="log"></pre></section>
 <p><small>펌웨어 업데이트·초기화 명령은 사용하지 않습니다. MIDI 데이터는 브라우저에서만 처리합니다. 확장 NX44 설정은 현재 조회 전용입니다.</small></p>
 <script>
 "use strict";
@@ -31,26 +31,27 @@ const fields=a=>[a.type,a.channel,a.number,a.min,a.max,a.value,a.behavior,a.outp
 const equal=(a,b)=>JSON.stringify(fields(a))===JSON.stringify(fields(b));
 function validKey(p){return p.length>=3&&p[0]>=1&&p[0]<=20&&p[1]>=1&&p[1]<=32&&p[2]>=1&&p[2]<=4}
 function renderActions(p){const box=$("mapping");box.replaceChildren();const names=["CC","PC","Note On","Pitch Bend","Pressure","SysEx","Off","Note Off","Custom"];for(const a of p.actions){const row=document.createElement("p");row.textContent=a.button+" · "+names[a.type]+" · CH "+a.channel+(a.type===0?" · CC "+a.number:a.type===1?" · PC "+a.value:"")+" · Value "+a.value;box.append(row)} loadEditor();}
-async function legacyRead(info,preset,group){const state=parseState(await request(3));const foot=await getFoot();if(foot[6]!==0)throw Error("장치에 미저장 데이터가 있어 그룹 읽기를 차단합니다. 페달에서 기존 변경을 확인하세요.");$("mode").textContent=(state.footMode===1?"PEDAL":"MIDI")+" · 활성 프리셋 "+state.pedalPreset+" / 그룹 "+state.group;
+async function legacyRead(info,preset,group){const state=parseState(await request(3));const foot=await getFoot();if(foot[6]!==0&&preset!==undefined&&(preset!==state.pedalPreset||group!==state.group))throw Error("미저장 데이터 존재: 활성 그룹만 조회 가능합니다.");$("mode").textContent=(state.footMode===1?"PEDAL":"MIDI")+" · 활성 프리셋 "+state.pedalPreset+" / 그룹 "+state.group;
  if(preset===undefined){preset=state.pedalPreset;group=state.group}
  if(!Number.isInteger(preset)||preset<1||preset>20||!Number.isInteger(group)||group<1||group>32)throw Error("프리셋/그룹 범위");
  $("preset").value=String(preset);$("group").value=String(group);
  const actions=[];for(let ft=1;ft<=4;ft++){status("버튼 "+("ABCD"[ft-1])+" 읽기");const key=[preset,group,ft];actions.push(parseAction(await request(0x44,key),key))}
- profile={protocol:"legacy",info,state,preset,group,actions,dirty:foot[6]};renderActions(profile);$("result").textContent=JSON.stringify(profile,null,2);status("기존 펌웨어: A~D 읽기 완료 (NX44 확장 미지원 또는 별도 조회)");
+ profile={protocol:"legacy",info,state,preset,group,actions,dirty:foot[6]};renderActions(profile);$("result").textContent=JSON.stringify(profile,null,2);status("기존 펌웨어: A~D 읽기 완료");feedback(foot[6]?"장치에 미저장 변경 있음: 현재 값만 조회. 자동 적용·저장 차단.":state.ui===1?"EDIT 모드 확인. 값을 변경하고 RAM 적용을 누르세요.":"Perform 모드. 기기 EDIT 모드 진입 버튼을 누르세요.");
 }
 
 
 function status(s){$("status").textContent=s}
+function feedback(s,error=false){$("writeState").textContent=s;$("writeState").setAttribute("data-error",String(error));status(s)}
 function log(s,b){lines.push(s+" "+b.map(x=>x.toString(16).padStart(2,"0").toUpperCase()).join(" "));$("log").textContent=lines.slice(-50).join("\n")}
 function reset(){if(editSession){uncertain=true;editSession=null;$("writeState").textContent="연결 변경: RAM 변경의 저장 여부 불확실. 장치 상태를 확인하세요.";}if(activeIn)activeIn.onmidimessage=null;activeIn=activeOut=null;buf=[];profile=null;$("mapping").replaceChildren();$("backup").disabled=true;if(pending){clearTimeout(pending.timer);pending.reject(Error("연결 변경"));pending=null}}
 function refresh(){reset();for(const [kind,ports] of [["input",access.inputs],["output",access.outputs]]){const e=$(kind),old=e.value;e.replaceChildren(new Option("선택",""));for(const p of ports.values())e.add(new Option(p.name||p.id,p.id));if([...e.options].some(o=>o.value===old))e.value=old}buttons()}
 function buttons(){const locked=!!editSession||uncertain;const ok=!!access&&!!$("input").value&&!!$("output").value;$("ping").disabled=$("read").disabled=$("pageRead").disabled=busy||!ok||!!editSession;$("preset").disabled=$("group").disabled=busy||locked;$("enable").disabled=busy||!!editSession;$("input").disabled=$("output").disabled=busy||!!editSession;$("backup").disabled=busy||!profile;editButtons()}
 function receive(e){for(const b of e.data){if(b>=248)continue;if(b===240){buf=[b];continue}if(!buf.length)continue;if(b===247){buf.push(b);const f=buf;buf=[];log("RX",f);if(pending){try{const r=parse(f,pending.cmd,pending.seq);if(r!==null){const p=pending;pending=null;clearTimeout(p.timer);p.resolve(r)}}catch(err){const p=pending;pending=null;clearTimeout(p.timer);p.reject(err)}}}else if(b>=128||buf.length>=160)buf=[];else buf.push(b)}}
 async function openPorts(){if(activeIn&&activeOut&&activeIn.id===$("input").value&&activeOut.id===$("output").value)return;reset();activeIn=access.inputs.get($("input").value);activeOut=access.outputs.get($("output").value);if(!activeIn||!activeOut)throw Error("포트 선택 필요");activeIn.onmidimessage=receive;await activeIn.open();await activeOut.open()}
-function request(cmd,p=[],timeout=3000){if(!activeOut||pending)throw Error("연결 없음 / 요청 중");if(!p.every(v=>Number.isInteger(v)&&v>=0&&v<=127))throw Error("7-bit 데이터 범위");if(!([1,2,3,0x42].includes(cmd)&&p.length===0||cmd===0x44&&p.length===3&&p.every(Number.isInteger)&&p[0]>=1&&p[0]<=20&&p[1]>=1&&p[1]<=32&&p[2]>=1&&p[2]<=4||cmd===0x45&&p.length===13&&validKey(p)&&[0,1,6].includes(p[3])&&p[4]>=1&&p[4]<=16&&p[9]===0&&p[12]===0||cmd===0x12&&p.length===0||cmd===0x60&&[0,1,2,8].includes(p[0])&&(p[0]===1?p.length===2&&p[1]<40:p.length===1)))throw Error("허용된 편집 명령 외에는 전송하지 않습니다");seq=seq%127+1;const f=frame(cmd,seq,p);return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending=null;reject(Error("응답 없음: 다른 포트 쌍 또는 SysEx 권한 확인"))},timeout);pending={cmd,seq,resolve,reject,timer};try{log("TX",f);activeOut.send(f)}catch(e){clearTimeout(timer);pending=null;reject(e)}})}
+function request(cmd,p=[],timeout=3000){if(!activeOut||pending)throw Error("연결 없음 / 요청 중");if(!p.every(v=>Number.isInteger(v)&&v>=0&&v<=127))throw Error("7-bit 데이터 범위");if(!([1,2,3,0x40,0x42].includes(cmd)&&p.length===0||cmd===0x44&&p.length===3&&p.every(Number.isInteger)&&p[0]>=1&&p[0]<=20&&p[1]>=1&&p[1]<=32&&p[2]>=1&&p[2]<=4||cmd===0x45&&p.length===13&&validKey(p)&&[0,1,6].includes(p[3])&&p[4]>=1&&p[4]<=16&&p[9]===0&&p[12]===0||cmd===0x12&&p.length===0||cmd===0x60&&[0,1,2,8].includes(p[0])&&(p[0]===1?p.length===2&&p[1]<40:p.length===1)))throw Error("허용된 편집 명령 외에는 전송하지 않습니다");seq=seq%127+1;const f=frame(cmd,seq,p);return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending=null;reject(Error("응답 없음: 다른 포트 쌍 또는 SysEx 권한 확인"))},timeout);pending={cmd,seq,resolve,reject,timer};try{log("TX",f);activeOut.send(f)}catch(e){clearTimeout(timer);pending=null;reject(e)}})}
 async function sub(p,n){const r=await request(0x60,p);if(r.length!==n||r[0]!==p[0])throw Error("응답 형식 불일치");return r}
 async function ping(){const pong=await request(1);if(pong.join(",")!=="80,79,78,71")throw Error("PONG 응답 불일치");status("NanoBridge PONG 확인");return await request(2)}
-async function run(fn){if(busy)return;busy=true;buttons();try{await openPorts();await fn()}catch(e){status(e.message);if(uncertain){editSession=null;$("writeState").textContent="쓰기 결과 불확실: 자동 재시도 금지. 페달 설정을 확인하고 페이지를 다시 열어 읽으세요."}}finally{busy=false;buttons()}}
+async function run(fn){if(busy)return;busy=true;buttons();try{await openPorts();await fn()}catch(e){feedback(e.message,true);if(uncertain){editSession=null;feedback(e.message+"\n쓰기 결과 불확실: 자동 재시도 금지. 현재 값을 읽어 확인하고 저장하지 마세요.",true)}}finally{busy=false;buttons()}}
 $("enable").onclick=async()=>{try{if(!navigator.requestMIDIAccess)throw Error("Web MIDI 미지원: MIDIWeb Browser에서 열어주세요");access=await navigator.requestMIDIAccess({sysex:true});access.onstatechange=e=>{if(e.port&&e.port.state==="disconnected"&&(e.port.id===activeIn?.id||e.port.id===activeOut?.id)){reset();buttons()}else if(e.port&&e.port.state==="connected"&&!busy&&!editSession)refresh()};refresh();status("포트 선택: NanoBridge 또는 Port 1부터 검사")}catch(e){status(e.message)}};
 $("input").onchange=$("output").onchange=()=>{reset();buttons()};
 $("ping").onclick=()=>run(async()=>{const info=await ping();$("result").textContent=JSON.stringify({info},null,2)});
@@ -61,13 +62,14 @@ function activeProfile(){return profile&&profile.protocol==="legacy"&&profile.st
 function allowedPort(p){return p&&/nexfoot/i.test(p.name||"")&&!/port\s*2|포트\s*2|nanocontrol/i.test(p.name||"")}
 function loadEditor(){const a=profile?.actions?.[Number($("ft").value||0)];if(!a)return;$("type").value=String(a.type);$("ch").value=String(a.channel);$("number").value=String(a.number);$("value").value=String(a.value);editButtons()}
 function editButtons(){const a=profile?.actions?.[Number($("ft").value||0)],can=!!activeProfile()&&allowedPort(activeIn)&&allowedPort(activeOut)&&!busy&&!uncertain;
- $("edit").disabled=!can;$("apply").disabled=!can||!!editSession||profile.dirty!==0||!a||![0,1,6].includes(a.type)||a.behavior!==0;
- $("save").disabled=$("undo").disabled=!can||!editSession;
+ $("enterEdit").disabled=!can||!!editSession||profile.dirty!==0||profile.state.ui===1; $("edit").disabled=!can;$("apply").disabled=!can||!!editSession||profile.dirty!==0||!a||![0,1,6].includes(a.type)||a.behavior!==0;
+ $("undo").disabled=!can||!editSession;$("saveConsent").disabled=!can||!editSession;$("save").disabled=!can||!editSession||!$("saveConsent").checked;
  for(const id of ["ft","type","ch","number","value"])$(id).disabled=!!editSession;
 }
-$("ft").onchange=loadEditor;
+$("ft").onchange=loadEditor;$("saveConsent").onchange=editButtons;
 function editValue(id,min,max){const str=$(id).value,v=Number(str);if(str===""||!Number.isInteger(v)||v<min||v>max)throw Error("입력 범위 오류: "+id);return v}
-async function checkActive(p,dirty){const state=parseState(await request(3)),f=await getFoot();if(state.ui!==1||state.footMode!==1||state.pedalPreset!==p.preset||state.group!==p.group||f[0]!==1||f[2]!==p.preset||f[3]!==p.group||f[6]!==dirty)throw Error("PEDAL EDIT 및 활성 그룹/미저장 상태를 확인하세요. 다른 편집기와 페달 조작을 중지하세요.");return state}
+async function checkActive(p,dirty,requireEdit=true){const state=parseState(await request(3)),f=await getFoot();if(state.footMode!==1||state.pedalPreset!==p.preset||state.group!==p.group||f[0]!==1||f[2]!==p.preset||f[3]!==p.group)throw Error("활성 프리셋/그룹이 변경됨: 쓰기 차단.");if(f[6]!==dirty)throw Error("미저장 상태 불일치: expected="+dirty+", actual="+f[6]);if(requireEdit&&state.ui!==1)throw Error("EDIT 모드가 아닙니다 (ui="+state.ui+"). 기기 EDIT 모드 진입을 누르세요.");return state}
+$("enterEdit").onclick=()=>run(async()=>{if(!activeProfile()||editSession||uncertain||profile.dirty!==0||!allowedPort(activeIn)||!allowedPort(activeOut))throw Error("EDIT 진입 조건 불일치");feedback("기기 상태 확인 중…");const snapshot=profile;const state=await checkActive(snapshot,0,false);if(state.ui!==1){if((await request(0x40)).length!==0)throw Error("ENTER_EDIT 응답 형식");}snapshot.state=await checkActive(snapshot,0);if(profile!==snapshot)throw Error("연결 변경");$("result").textContent=JSON.stringify(profile,null,2);feedback("EDIT 모드 진입 확인. CC 번호 변경 후 RAM 적용을 누르세요.");});
 async function getAction(key){return parseAction(await request(0x44,key),key)}
 async function putAction(key,a){const result=parseAction(await request(0x45,[...key,...fields(a),0]),key);if(!equal(result,a))throw Error("SET 응답 불일치");const read=await getAction(key);if(!equal(read,a))throw Error("RAM 읽기 검증 불일치");return read}
 function showProfile(){renderActions(profile);$("result").textContent=JSON.stringify(profile,null,2)}
@@ -76,23 +78,23 @@ $("apply").onclick=()=>run(async()=>{
  const i=editValue("ft",0,3),before=profile.actions[i],after={...before,type:editValue("type",0,6),channel:editValue("ch",1,16),number:editValue("number",0,127),value:editValue("value",0,127)};
  if(![0,1,6].includes(before.type)||![0,1,6].includes(after.type)||before.behavior!==0)throw Error("CC, PC, Off만 편집 가능");
  if(equal(before,after))throw Error("변경 사항 없음");
- if(!confirm("버튼 "+before.button+"의 RAM 설정을 변경할까요? 아직 영구 저장하지 않습니다."))return;
+ feedback("RAM 적용 준비: "+before.button+" · "+before.number+" → "+after.number+" (Flash 저장 안 함)");
  await checkActive(profile,0);const key=[profile.preset,profile.group,i+1];if(!equal(await getAction(key),before))throw Error("기존 값 변경됨. 다시 읽으세요.");
  // Mark uncertain before a mutating request. No automatic retries.
- uncertain=true;const snapshot=profile;const verified=await putAction(key,after);await checkActive(snapshot,1);if(profile!==snapshot)throw Error("연결 변경");
- editSession={key,i,before,after:verified};profile.actions[i]=verified;profile.dirty=1;uncertain=false;showProfile();$("writeState").textContent="RAM 적용 확인. 원래 값 복원 또는 영구 저장을 선택하세요.";status("RAM 읽기 검증 성공");
+ feedback("설정 쓰기 및 읽기 검증 중…");uncertain=true;const snapshot=profile;const verified=await putAction(key,after);await checkActive(snapshot,1);if(profile!==snapshot)throw Error("연결 변경");
+ $("saveConsent").checked=false;editSession={key,i,before,after:verified};profile.actions[i]=verified;profile.dirty=1;uncertain=false;showProfile();$("writeState").textContent="RAM 적용 확인. 원래 값 복원 또는 영구 저장을 선택하세요.";status("RAM 읽기 검증 성공");
 });
 $("save").onclick=()=>run(async()=>{
  if(!editSession||uncertain||!allowedPort(activeIn)||!allowedPort(activeOut))throw Error("저장 가능한 변경 없음");
- if(!confirm("Flash에 영구 저장할까요? 기존 활성 MIDI 프리셋 그룹도 함께 저장될 수 있습니다."))return;
+ if(!$("saveConsent").checked)throw Error("영구 저장 동의 체크 필요");feedback("저장 전 상태 확인 중…");
  const session=editSession,snapshot=profile;await checkActive(snapshot,1);if(!equal(await getAction(session.key),session.after))throw Error("장치 설정 변경: 저장 차단");
  uncertain=true;await request(0x12,[],15000);await checkActive(snapshot,0);
  if(!equal(await getAction(session.key),session.after)||profile!==snapshot||editSession!==session)throw Error("저장 후 읽기 불일치");
- editSession=null;uncertain=false;profile.dirty=0;showProfile();$("writeState").textContent="저장 ACK 및 DIRTY=0 확인. 재부팅 후 유지 여부는 별도 검증.";status("영구 저장 응답 및 읽기 검증 성공");
+ editSession=null;uncertain=false;$("saveConsent").checked=false;profile.dirty=0;showProfile();$("writeState").textContent="저장 ACK 및 DIRTY=0 확인. 재부팅 후 유지 여부는 별도 검증.";status("영구 저장 응답 및 읽기 검증 성공");
 });
 $("undo").onclick=()=>run(async()=>{
  if(!editSession||uncertain||!allowedPort(activeIn)||!allowedPort(activeOut))throw Error("복원 가능한 변경 없음");
- if(!confirm("원래 버튼 값으로 RAM을 복원할까요? 복원 후에도 DIRTY 상태이므로 저장 여부를 직접 선택해야 합니다."))return;
+ feedback("원래 값으로 RAM 복원 준비 중…");$("saveConsent").checked=false;
  const session=editSession,snapshot=profile;await checkActive(snapshot,1);if(!equal(await getAction(session.key),session.after))throw Error("장치 값 변경: 복원 차단");
  uncertain=true;const verified=await putAction(session.key,session.before);await checkActive(snapshot,1);if(profile!==snapshot||editSession!==session)throw Error("연결 변경");
  session.after=verified;profile.actions[session.i]=verified;uncertain=false;showProfile();$("writeState").textContent="원래 값으로 RAM 복원됨. 영구 저장으로 DIRTY 상태를 정리할 수 있습니다.";status("복원 읽기 검증 성공");
