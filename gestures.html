@@ -25,7 +25,7 @@ function wireTiming(t){return [...t.slice(0,5).flatMap(u14),t[5]]}
 function timingFrom(w){return [0,2,4,6,8].map(i=>read14(w,i)).concat(w[10])}
 function validProfile(p){return p&&Array.isArray(p.slots)&&p.slots.length===40&&p.slots.every((v,i)=>validSlot(i,v))&&validTiming(p.timing)}
 const profileCRC=p=>crc14([...p.slots.flat(),...wireTiming(p.timing)]);
-function makePlan(combo=false){const slots=Array.from({length:40},(_,i)=>[i<28&&i%7===2?1:0,0,0,0]);if(combo){slots[30]=[4,0,0,0];slots[38]=[5,0,0,0]}return {slots,timing:[500,250,80,650,250,32]}}
+function makePlan(combo=false){const slots=Array.from({length:40},(_,i)=>[i<28&&i%7===2?1:0,0,0,0]);if(combo){slots[30]=[4,0,0,0];slots[33]=[6,0,0,0];slots[38]=[5,0,0,0]}return {slots,timing:[500,250,80,650,250,32]}}
 let draft=makePlan(),live=null,access,input,output,pending,seq=0,buf=[],epoch=0,busy=false,uncertain=false,filter="all",logs=[];
 const usb=p=>!!p&&/nexfoot/i.test(p.name||"")&&/(?:port|포트)\s*1\b/i.test(p.name||"")&&!/nanocontrol|bluetooth|ble/i.test(p.name||"");
 function allowed(cmd,p){if(!p.every(v=>bounded(v,0,127)))return false;if([1,2,3,0x42].includes(cmd))return p.length===0;if(cmd!==0x60)return false;switch(p[0]){case 0:case 2:case 8:return p.length===1;case 1:return p.length===2&&bounded(p[1],0,39);case 3:case 7:return p.length===3;case 4:return p.length===8&&validSlot(p[3],p.slice(4));case 5:return p.length===14&&validTiming(timingFrom(p.slice(3)));case 6:case 9:return p.length===5;default:return false}}
