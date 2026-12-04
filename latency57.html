@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NX57 MIDI latency lab</title>
 <style>body{font:16px system-ui;background:#101820;color:#eaf0f5;max-width:800px;margin:auto;padding:20px}button,select{font:inherit;padding:9px;margin:5px}pre{white-space:pre-wrap;background:#202c38;padding:12px}label{display:block;margin:8px 0}a{color:#9be6dc}</style>
-<h1>MIDI 지연 측정</h1><p>USB 또는 BLE MIDI 연결에서 PING 왕복 시간(RTT)을 측정합니다. 실제 발 스위치→MIDI 수신 지연이 아닙니다. 다른 편집기/Stage Link를 종료하고 연주 중에는 실행하지 마세요. 설정 변경이나 음악 MIDI 송신 없음.</p>
+<p><a href="studio57.html">← Studio</a></p><h1>MIDI 지연 측정</h1><p>USB 또는 BLE MIDI 연결에서 PING 왕복 시간(RTT)을 측정합니다. 실제 발 스위치→MIDI 수신 지연이 아닙니다. 다른 편집기/Stage Link를 종료하고 연주 중에는 실행하지 마세요. 설정 변경이나 음악 MIDI 송신 없음.</p>
 <button id="connect">MIDI 연결</button><label>입력 <select id="in"></select></label><label>출력 <select id="out"></select></label><button id="start" disabled>50회 PING 측정</button><button id="stop" disabled>중지</button><button id="export" disabled>CSV 내보내기</button><pre id="result">연결 전</pre>
 <p>실제 스위치→호스트 오디오 반응 측정은 <a href="https://github.com/sansam1035-ctrl/nexfoot-studio-web/blob/stage57-extended/docs/LATENCY.md">2채널 실측 절차</a> 참조.</p>
 <script>
