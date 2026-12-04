@@ -7,7 +7,7 @@ const { runInNewContext } = require("node:vm");
 const html = fs.readFileSync(path.resolve(__dirname, "../stage55.html"), "utf8");
 const script = html.split("<script>")[1].split("</script>")[0];
 
-function fixture({ unsupported = false } = {}) {
+function fixture({ unsupported = false, dropFirstPushSnapshot = false } = {}) {
   const els = new Map(), handlers = {}, options = {}, sends = [], jobs = new Map();
   const make = () => ({
     value: "", checked: false, options: [], children: [], style: {}, dataset: {},
@@ -18,7 +18,7 @@ function fixture({ unsupported = false } = {}) {
   });
   const el = k => { if (!els.has(k)) els.set(k, make()); return els.get(k); };
   el("push").checked = true; el("interval").value = "500";
-  let time = 0, serial = 0;
+  let time = 0, serial = 0, nextSnapshotIsPushRefresh = false;
   const req = (cmd, seq, body, error=0) => {
     const b = [1,cmd,seq,error,...body], sum = (-b.reduce((x,y)=>x+y,0))&127;
     return [240,125,78,66,...b,sum,247];
@@ -27,6 +27,13 @@ function fixture({ unsupported = false } = {}) {
   const output = {id:"b", name:"NEXFOOT",state:"connected",open:async()=>{},send(b) {
     const cmd = b[5], seq = b[6], p = Array.from(b.slice(7,-2));
     sends.push({at:time,cmd,p});
+    if(p.join(",")==="25,1" && dropFirstPushSnapshot){
+      nextSnapshotIsPushRefresh=true;dropFirstPushSnapshot=false;
+    }
+    if(p[0]===12 && nextSnapshotIsPushRefresh){
+      nextSnapshotIsPushRefresh=false;
+      input.onmidimessage?.({data:req(cmd,seq,[12])});return;
+    }
     const body = cmd===1?[80,79,78,71]:cmd===2?[4,0,1,0,0,11]:
       p[0]===0?[0,5,60,0,0,0,0,0]:p[0]===25?[25,p[1],p[1]]:snapshot();
     input.onmidimessage?.({data:req(cmd,seq,body,unsupported && p[0]===25?4:0)});
@@ -107,4 +114,15 @@ test("hiding the page stops even while reconnect is queued",async()=>{
   f.hide();await f.advance(8000);
   assert.equal(f.sub().length,1);
   assert.equal(f.el("stage").dataset["data-live"],"false");
+});
+
+test("a malformed push refresh does not tear down a healthy polling session",async()=>{
+  const f=fixture({dropFirstPushSnapshot:true});await f.start();
+  assert.match(f.el("status").textContent,/조회/);
+  assert.equal(f.el("stage").dataset["data-live"],"true");
+  assert.equal(f.el("stop").disabled,false);
+  await f.advance(2500);
+  assert.equal(f.sends.filter(x=>x.cmd===1).length,1);
+  assert.equal(f.sub().length,2);
+  assert.match(f.el("status").textContent,/푸시/);
 });

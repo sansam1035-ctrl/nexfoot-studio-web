@@ -51,9 +51,14 @@ async function tryPush(start){
     armPushRetry();return;
   }
   // Keep push disabled while fetching the snapshot; ignore older in-flight events.
-  const v=decode(await req(0x60,[12]));
-  if(!running||start!==epoch)return;
-  pushMode=true;pushLast=pushRenew=performance.now();render(v);
+  try{
+    const v=decode(await req(0x60,[12]));
+    if(!running||start!==epoch)return;
+    pushMode=true;pushLast=pushRenew=performance.now();render(v);
+  }catch(e){
+    // A failed push refresh is not a failed MIDI port: the previous poll worked.
+    if(running&&start===epoch)armPushRetry();
+  }
 }
 async function tick(start){
   if(!running||start!==epoch)return;
