@@ -1,7 +1,7 @@
 name: NX57 browser and latency regressions
 on:
   push:
-    branches: [stage57-extended]
+    branches: [studio57-integrated]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,12 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node --test tests/stage57-reconnect.test.cjs
+      - run: node --test tests/stage57-reconnect.test.cjs tests/studio57.test.cjs
       - run: python3 -m unittest discover -s tools -p 'test_latency_wav.py' -v
       - run: |
           node - <<'JS'
           const fs=require('fs');
-          for(const p of ['stage57.html','gestures57.html','latency57.html']){
+          for(const p of ['stage57.html','gestures57.html','latency57.html','physical57.html','recovery57.html']){
             for(const m of fs.readFileSync(p,'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);
           }
           JS
