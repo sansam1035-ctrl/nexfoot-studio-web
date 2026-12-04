@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NX57 MIDI latency lab</title>
+<style>body{font:16px system-ui;background:#101820;color:#eaf0f5;max-width:800px;margin:auto;padding:20px}button,select{font:inherit;padding:9px;margin:5px}pre{white-space:pre-wrap;background:#202c38;padding:12px}label{display:block;margin:8px 0}a{color:#9be6dc}</style>
+<h1>MIDI 지연 측정</h1><p>USB 또는 BLE MIDI 연결에서 PING 왕복 시간(RTT)을 측정합니다. 실제 발 스위치→MIDI 수신 지연이 아닙니다. 다른 편집기/Stage Link를 종료하고 연주 중에는 실행하지 마세요. 설정 변경이나 음악 MIDI 송신 없음.</p>
+<button id="connect">MIDI 연결</button><label>입력 <select id="in"></select></label><label>출력 <select id="out"></select></label><button id="start" disabled>50회 PING 측정</button><button id="stop" disabled>중지</button><button id="export" disabled>CSV 내보내기</button><pre id="result">연결 전</pre>
+<p>실제 스위치→호스트 오디오 반응 측정은 <a href="https://github.com/sansam1035-ctrl/nexfoot-studio-web/blob/stage57-extended/docs/LATENCY.md">2채널 실측 절차</a> 참조.</p>
+<script>
+const $=id=>document.getElementById(id);
+function frame(seq){const b=[1,1,seq];return [240,125,78,66,...b,(-b.reduce((a,x)=>a+x,0))&127,247]}
+function validPong(b,seq){return b.length===14&&b[0]===240&&b[1]===125&&b[2]===78&&b[3]===66&&b[4]===1&&b[5]===1&&b[6]===seq&&b[7]===0&&b.slice(8,12).join(",")==="80,79,78,71"&&b[13]===247&&b.slice(4,13).every(x=>x>=0&&x<=127)&&(b.slice(4,13).reduce((a,x)=>a+x,0)&127)===0}
+function summary(values){if(!values.length)return null;const a=[...values].sort((a,b)=>a-b),q=p=>a[Math.max(0,Math.ceil(a.length*p)-1)];return {count:a.length,min:a[0],p50:q(.5),p95:q(.95),max:a.at(-1)}}
+let access,input,output,active=false,epoch=0,seq=0,pending=null,buf=[],rows=[];
+function buttons(){ $("start").disabled=active||!$("in").value||!$("out").value;$("stop").disabled=!active;$("export").disabled=active||!rows.length;$("connect").disabled=$("in").disabled=$("out").disabled=active}
+function list(){for(const [id,ports] of [["in",access.inputs],["out",access.outputs]]){const s=$(id),old=s.value;s.replaceChildren(new Option("선택",""));for(const p of ports.values())if(p.state==="connected")s.add(new Option(p.name||p.id,p.id));if([...s.options].some(o=>o.value===old))s.value=old}buttons()}
+function cancel(){epoch++;active=false;if(pending){const p=pending;pending=null;clearTimeout(p.timer);p.reject(Error("중지"))}if(input)input.onmidimessage=null;input=output=null;buf=[];buttons()}
+function receive(e){for(const b of e.data){if(b>=248)continue;if(b===240){buf=[b];continue}if(!buf.length)continue;if(b===247){buf.push(b);if(pending&&validPong(buf,pending.seq)){const p=pending;pending=null;clearTimeout(p.timer);p.resolve(performance.now()-p.start)}buf=[]}else if(b>=128||buf.length>64)buf=[];else buf.push(b)}}
+function ping(){if(!active||pending)throw Error("측정 상태");seq=seq%127+1;return new Promise((resolve,reject)=>{const p={seq,resolve,reject,start:performance.now()};p.timer=setTimeout(()=>{if(pending===p){pending=null;reject(Error("timeout"))}},2000);pending=p;try{output.send(frame(seq))}catch(e){clearTimeout(p.timer);pending=null;reject(e)}})}
+function show(){const a=summary(rows.filter(x=>x.ok).map(x=>x.ms));$("result").textContent="성공 "+(a?.count||0)+" / "+rows.length+" · 실패 "+rows.filter(x=>!x.ok).length+(a?"\n최소 "+a.min.toFixed(2)+" ms\nP50 "+a.p50.toFixed(2)+" ms\nP95 "+a.p95.toFixed(2)+" ms\n최대 "+a.max.toFixed(2)+" ms":"")+"\n왕복 RTT · 브라우저 콜백 포함 · 편도 추정 불가"}
+$("connect").onclick=async()=>{try{access=await navigator.requestMIDIAccess({sysex:true});access.onstatechange=e=>{if(active&&(e.port===input||e.port===output)&&e.port.state!=="connected")cancel();if(!active)list()};list()}catch(e){$("result").textContent=e.message}};
+$("in").onchange=$("out").onchange=buttons;
+$("start").onclick=async()=>{if(active)return;const start=++epoch;active=true;rows=[];buttons();try{input=access.inputs.get($("in").value);output=access.outputs.get($("out").value);if(!input||!output)throw Error("포트 선택");await input.open();if(start!==epoch)return;await output.open();if(start!==epoch)return;input.onmidimessage=receive;for(let i=0;i<50&&start===epoch;i++){try{const ms=await ping();if(start!==epoch)return;rows.push({i:i+1,ok:true,ms})}catch(e){if(start!==epoch)return;rows.push({i:i+1,ok:false,ms:null});if(rows.length===1){show();break}}show();await new Promise(r=>setTimeout(r,150))}}catch(e){if(start===epoch)$("result").textContent=e.message}finally{if(start===epoch)cancel()}};
+$("stop").onclick=cancel;document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel()});
+$("export").onclick=()=>{const csv="sample,ok,rtt_ms\n"+rows.map(x=>[x.i,x.ok?1:0,x.ms===null?"":x.ms.toFixed(3)].join(",")).join("\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="nx-midi-rtt.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+buttons();
+</script></html>
